@@ -1,0 +1,250 @@
+#!/usr/bin/env python3
+"""Check a folder before it becomes a public repo.
+
+Usage:
+    python3 release_check.py <repo> [--terms FILE] [--provenance FILE] [--allow FILE] [--profile FILE] [--json]
+
+--profile (default .crew/profile.md) may name the files with the keys terms_file, provenance_file and
+allow_file; a flag on the command line wins, and a missing profile is fine.
+
+Before scanning, a self-test plants a canary (an email, a home path and the first private term) in a temporary
+folder and confirms the leak check finds each one. A scan that cannot find its own canary stops with exit 2,
+because a silent pattern (for example a BSD grep alternation) would otherwise pass everything.
+
+Checks:
+  files       release files are present (LICENSE, NOTICE, README.md, CHANGELOG.md, CITATION.cff, llms.txt)
+  licence     the root LICENSE is a known permissive or copyleft licence
+  restricted  text that signals non-commercial, proprietary or confidential material (one finding per line;
+              --allow FILE holds regexes, one per line, for lines that only talk about licences)
+  nested      licence files below the root (vendored third-party code: keep its notice)
+  leak        private terms (from --terms, one per line, never committed), emails, personal home paths, private IPs
+  provenance  rows in a provenance CSV whose decision does not match their origin and licence
+
+Exit codes: 0 = no findings, 1 = findings, 2 = bad input. Standard library only. No network.
+The terms file is read, never printed: a leak finding shows the line number and which term matched.
+"""
+from __future__ import annotations
+
+import csv
+import json
+import pathlib
+import re
+import sys
+
+REQUIRED = ["LICENSE", "NOTICE", "README.md", "CHANGELOG.md", "CITATION.cff", "llms.txt"]
+LICENCE_MARKERS = {
+    "Apache-2.0": "Apache License",
+    "MIT": "Permission is hereby granted, free of charge",
+    "BSD": "Redistribution and use in source and binary forms",
+    "MPL-2.0": "Mozilla Public License",
+    "GPL": "GNU GENERAL PUBLIC LICENSE",
+}
+RESTRICTED = [
+    ("non-commercial", re.compile(r"non[- ]?commercial|CC[- ]BY[- ]NC", re.I)),
+    ("proprietary", re.compile(r"\bproprietary\b", re.I)),
+    ("all rights reserved", re.compile(r"all rights reserved", re.I)),
+    ("confidential", re.compile(r"\bconfidential\b|do not distribute|internal use only", re.I)),
+]
+LICENCE_NAME_RE = re.compile(r"^(?i:LICEN[CS]E|COPYING|NOTICE)(?:[-_][A-Z0-9]+)?(?:\.[A-Za-z]+)?$")
+EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+EMAIL_OK = ("users.noreply.github.com", "example.com", "example.org", "example.net")
+HOME_RE = re.compile(r"(?:/(?:Users|home)/(?!<)[A-Za-z0-9._-]+/|[A-Za-z]:\\\\?Users\\\\?[A-Za-z0-9._-]+)")
+IP_RE = re.compile(r"\b(?:10(?:\.\d{1,3}){3}|192\.168(?:\.\d{1,3}){2}|172\.(?:1[6-9]|2\d|3[01])(?:\.\d{1,3}){2})\b")
+PERMISSIVE = {"mit", "apache-2.0", "bsd-2-clause", "bsd-3-clause", "isc", "0bsd", "unlicense", "cc0-1.0"}
+ORIGINS = {"ours", "third-party", "unknown"}
+DECISIONS = {"ship", "rewrite", "drop", "ask"}
+SKIP_DIRS = {".git", "__pycache__", "node_modules", ".venv"}
+TEXT_SUFFIXES = {".md", ".txt", ".py", ".js", ".mjs", ".ts", ".json", ".yml", ".yaml", ".toml", ".cff", ".svg",
+                 ".html", ".css", ".sh", ".csv", ""}
+
+MEMBER = "open-source-program-manager-agent"
+
+
+def load_profile(path, member=MEMBER):
+    """Key: value facts from the crew profile and this member's file beside it (.crew/<member>.md).
+
+    A missing folder or file gives an empty dict, so the script runs the same with no .crew/ at all.
+    Only plain keys are read; secrets never belong in these files.
+    """
+    import os
+    facts = {}
+    if not path:
+        return facts
+    folder = os.path.dirname(os.path.abspath(path))
+    for p in (path, os.path.join(folder, member + ".md")):
+        try:
+            with open(p, encoding="utf-8") as fh:
+                for line in fh:
+                    m = re.match(r"^([a-z][a-z0-9_]*):[ \t]*(.*?)\s*$", line)
+                    if m and m.group(2):
+                        facts[m.group(1)] = m.group(2)
+        except (OSError, UnicodeDecodeError):
+            continue
+    return facts
+
+
+def _pick(cli, facts, key, cast, default):
+    """Command-line value first, then the profile key, then the built-in default."""
+    if cli is not None:
+        return cli
+    try:
+        return cast(facts[key])
+    except (KeyError, ValueError, TypeError):
+        return default
+
+def _files(root: pathlib.Path, exclude: set[pathlib.Path]):
+    for p in sorted(root.rglob("*")):
+        if not p.is_file() or any(part in SKIP_DIRS for part in p.relative_to(root).parts):
+            continue
+        if p.resolve() in exclude or p.suffix.lower() not in TEXT_SUFFIXES:
+            continue
+        try:
+            yield p, p.read_text(encoding="utf-8")
+        except (UnicodeDecodeError, OSError):
+            continue
+
+
+def load_terms(path: str | None) -> list[str]:
+    if not path:
+        return []
+    lines = pathlib.Path(path).read_text(encoding="utf-8").splitlines()
+    return [t.strip() for t in lines if t.strip() and not t.lstrip().startswith("#")]
+
+
+def check_provenance(rows: list[dict]) -> list[dict]:
+    out = []
+    for i, row in enumerate(rows, 2):  # row 1 is the header
+        item = (row.get("path") or f"row {i}").strip()
+        origin = (row.get("origin") or "").strip().lower()
+        licence = (row.get("licence") or "").strip().lower()
+        decision = (row.get("decision") or "").strip().lower()
+        notice = (row.get("notice") or "").strip().lower()
+        where = f"provenance:{i}"
+        if origin not in ORIGINS:
+            out.append({"check": "provenance", "where": where, "message": f"{item}: origin must be ours, third-party or unknown"})
+            continue
+        if decision not in DECISIONS:
+            out.append({"check": "provenance", "where": where, "message": f"{item}: decision must be ship, rewrite, drop or ask"})
+            continue
+        if decision in ("ship", "rewrite") and origin == "unknown":
+            out.append({"check": "provenance", "where": where,
+                        "message": f"{item}: unknown origin counts as third-party; prove it is yours or drop it"})
+        if origin == "third-party" and decision in ("ship", "rewrite"):
+            if licence not in PERMISSIVE:
+                out.append({"check": "provenance", "where": where,
+                            "message": f"{item}: third-party under '{licence or 'no licence'}' cannot be shipped; link to it instead"})
+            elif decision == "ship" and notice != "yes":
+                out.append({"check": "provenance", "where": where,
+                            "message": f"{item}: shipping third-party code needs its notice kept (notice=yes)"})
+    return out
+
+
+def check_repo(root: pathlib.Path, terms: list[str], exclude: set[pathlib.Path],
+               allow: list[str] | None = None) -> list[dict]:
+    out: list[dict] = []
+    add = lambda check, where, message: out.append({"check": check, "where": where, "message": message})
+
+    for name in REQUIRED:
+        if not (root / name).is_file():
+            add("files", name, "missing release file")
+
+    lic = root / "LICENSE"
+    if lic.is_file():
+        text = lic.read_text(encoding="utf-8", errors="ignore")
+        if not any(marker in text for marker in LICENCE_MARKERS.values()):
+            add("licence", "LICENSE", "not a recognised licence text; pick a standard licence")
+
+    allow_res = [re.compile(a) for a in (allow or [])]
+    term_res = [(t, re.compile(r"(?<![A-Za-z0-9])" + re.escape(t) + r"(?![A-Za-z0-9])", re.I)) for t in terms]
+
+    for path, text in _files(root, exclude):
+        rel = path.relative_to(root).as_posix()
+        is_licence_file = LICENCE_NAME_RE.match(path.name) is not None
+        if is_licence_file and path.parent != root:
+            add("nested", rel, "licence file below the root: vendored code; keep its notice and check its terms")
+        for n, line in enumerate(text.splitlines(), 1):
+            where = f"{rel}:{n}"
+            if not is_licence_file and not any(a.search(line) for a in allow_res):
+                labels = [label for label, rx in RESTRICTED if rx.search(line)]
+                if labels:
+                    add("restricted", where, f"text suggests {' and '.join(labels)} material; confirm the right to publish")
+            for term, rx in term_res:
+                if rx.search(line):
+                    add("leak", where, f"private term #{terms.index(term) + 1} found")
+            for m in EMAIL_RE.finditer(line):
+                if not m.group(0).lower().endswith(EMAIL_OK):
+                    add("leak", where, "email address")
+            if HOME_RE.search(line):
+                add("leak", where, "personal home path")
+            if IP_RE.search(line):
+                add("leak", where, "private network address")
+    return out
+
+
+def self_test(terms, allow):
+    """Plant a canary and confirm the leak check finds it. Returns the kinds it missed (empty when fine)."""
+    import tempfile
+    # Built at run time so this file itself never holds a literal address or home path.
+    planted = {"email": "canary.user" + "@" + "canary-mail.test", "home path": "/" + "home/canaryuser/notes.txt"}
+    if terms:
+        planted["private term"] = terms[0]
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = pathlib.Path(tmp)
+        for i, (kind, text) in enumerate(planted.items()):
+            (folder / ("canary%d.txt" % i)).write_text("canary line: %s\n" % text, encoding="utf-8")
+        found = check_repo(folder, terms, set(), allow)
+    hits = {f["where"].split(":")[0].split("/")[-1] for f in found if f.get("check") == "leak"}
+    return [kind for i, kind in enumerate(planted) if "canary%d.txt" % i not in hits]
+
+
+def main(argv: list[str]) -> int:
+    opts = {"--terms": None, "--provenance": None, "--allow": None, "--profile": ".crew/profile.md"}
+    as_json = False
+    positional = []
+    it = iter(argv)
+    for a in it:
+        if a in opts:
+            opts[a] = next(it, None)
+        elif a == "--json":
+            as_json = True
+        else:
+            positional.append(a)
+    if len(positional) != 1 or not pathlib.Path(positional[0]).is_dir():
+        print(__doc__.strip(), file=sys.stderr)
+        return 2
+    root = pathlib.Path(positional[0])
+    facts = load_profile(opts["--profile"])
+    for flag, key in (("--terms", "terms_file"), ("--provenance", "provenance_file"), ("--allow", "allow_file")):
+        opts[flag] = _pick(opts[flag], facts, key, str, None)
+    exclude: set[pathlib.Path] = {pathlib.Path(__file__).resolve()}
+    try:
+        terms = load_terms(opts["--terms"])
+        allow = load_terms(opts["--allow"])
+        for key in ("--terms", "--provenance", "--allow"):
+            if opts[key]:
+                exclude.add(pathlib.Path(opts[key]).resolve())
+        missed = self_test(terms, allow)
+        if missed:
+            print("scanner self-test failed: the leak check missed its canary (%s)" % ", ".join(missed), file=sys.stderr)
+            return 2
+        findings = check_repo(root, terms, exclude, allow)
+        if opts["--provenance"]:
+            with open(opts["--provenance"], encoding="utf-8", newline="") as fh:
+                findings += check_provenance(list(csv.DictReader(fh)))
+    except re.error as exc:
+        print(f"bad --allow pattern: {exc}", file=sys.stderr)
+        return 2
+    except OSError as exc:
+        print(f"cannot read input: {exc}", file=sys.stderr)
+        return 2
+    if as_json:
+        print(json.dumps({"findings": findings, "count": len(findings)}, indent=2))
+    else:
+        for f in findings:
+            print(f"{f['where']}: {f['check']}: {f['message']}")
+        print(f"{len(findings)} finding(s)")
+    return 1 if findings else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

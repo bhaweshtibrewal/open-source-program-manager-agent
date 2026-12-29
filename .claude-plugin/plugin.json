@@ -1,0 +1,12 @@
+{
+  "name": "open-source-program-manager-agent",
+  "description": "Takes internal skills, tools and code to public repos safely: proves what is yours versus third-party, flags non-commercial and no-licence material, rewrites fresh instead of sanitizing, runs a leak grep, a secret scan and one independent review, then ships each repo with licence, notice, citation, llms.txt, topics and catalogue entry. Use it before open-sourcing anything.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Bhawesh Tibrewal"
+  },
+  "homepage": "https://github.com/bhaweshtibrewal/open-source-program-manager-agent",
+  "repository": "https://github.com/bhaweshtibrewal/open-source-program-manager-agent",
+  "license": "Apache-2.0",
+  "keywords": ["engineering", "agent skill", "xtarvrse"]
+}
