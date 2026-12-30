@@ -1,6 +1,6 @@
 {
   "description": "Open Source Program Manager Agent: a free, open-source AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. It takes internal skills, tools and code to public repos safely: proves what is yours versus third-party, flags non-commercial and no-licence material, rewrites fresh instead of sanitizing. Apache-2.0.",
-  "homepage": "https://bhaweshtibrewal.github.io/xtarvrse-skills/open-source-program-manager-agent/",
+  "homepage": "https://bhaweshtibrewal.com/ai-agents/open-source-program-manager-agent/",
   "topics": [
     "ospo",
     "open-source-release",
