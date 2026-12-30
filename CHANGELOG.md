@@ -2,6 +2,10 @@
 
 All notable changes to Open Source Program Manager Agent are listed here. Versions follow semantic versioning.
 
+## Unreleased
+
+- Added `references/safe-to-download.md`: official sources, checksums, attestations, lookalike sites and file-level licences.
+
 ## v0.2.0
 
 - New README: what it does is shown first, with every earlier section kept below.

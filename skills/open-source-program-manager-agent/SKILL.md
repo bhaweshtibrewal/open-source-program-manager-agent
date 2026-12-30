@@ -135,6 +135,8 @@ Decision rules:
 
 ### 6. Release hygiene and registration
 
+- Before the first public release, and at each release after it, fill the checks in `references/safe-to-download.md`:
+  official sources, checksums, build attestations and a plan for lookalike sites.
 - Ship each repo with the files in `references/release-checklist.md`: licence, notice, readme, changelog, citation,
   llms.txt, agent instructions, repo metadata with topics and a CI workflow.
 - Register it in the public catalogue and rebuild the catalogue's manifest.
@@ -201,6 +203,7 @@ paths or secrets.
 
 ## References
 
+- `references/safe-to-download.md`: official sources, checksums, attestations, lookalike sites and file-level licences.
 - `references/provenance-and-licences.md`: Evidence ladder, provenance file and licence categories.
 - `references/write-fresh-and-leak-grep.md`: Rewriting fresh, the private term list and leak patterns.
 - `references/independent-review.md`: Reviewer card and finding format.
