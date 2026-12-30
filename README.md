@@ -1,25 +1,83 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.png">
-  <img src="assets/banner-light.png" alt="Open Source Program Manager Agent: Takes internal skills, tools and code to public repos safely. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.png">
+  <img src="assets/header-light.png" alt="Open Source Program Manager Agent: Takes internal skills, tools and code to public repos safely. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
 </picture>
 
 # Open Source Program Manager Agent: AI agent skill
 
-[![license: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-3B82F6?style=flat-square)](LICENSE) [![version: 0.1.0](https://img.shields.io/badge/version-0.1.0-8B5CF6?style=flat-square)](CHANGELOG.md) [![Checks](https://img.shields.io/github/actions/workflow/status/bhaweshtibrewal/open-source-program-manager-agent/check.yml?style=flat-square&label=checks)](https://github.com/bhaweshtibrewal/open-source-program-manager-agent/actions/workflows/check.yml) [![GitHub stars](https://img.shields.io/github/stars/bhaweshtibrewal/open-source-program-manager-agent?style=flat-square&logo=github&color=E8B25B)](https://github.com/bhaweshtibrewal/open-source-program-manager-agent/stargazers) [![Last commit](https://img.shields.io/github/last-commit/bhaweshtibrewal/open-source-program-manager-agent?style=flat-square&color=10B981)](https://github.com/bhaweshtibrewal/open-source-program-manager-agent/commits/main) [![format: Agent Skills](https://img.shields.io/badge/format-Agent%20Skills-F97316?style=flat-square)](skills/open-source-program-manager-agent/SKILL.md)
+<h3>Find the private project name and the unowned code before your repo goes public.</h3>
 
-**Works with**
+Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
-![Claude Code](https://img.shields.io/badge/Claude%20Code-D97757?style=flat-square&logo=claude&logoColor=white) ![ChatGPT](https://img.shields.io/badge/ChatGPT-10A37F?style=flat-square&logo=openai&logoColor=white) ![Gemini](https://img.shields.io/badge/Gemini-8E75B2?style=flat-square&logo=googlegemini&logoColor=white) ![Codex](https://img.shields.io/badge/Codex-111111?style=flat-square&logo=openai&logoColor=white) ![Cursor](https://img.shields.io/badge/Cursor-000000?style=flat-square&logo=cursor&logoColor=white) ![GitHub Copilot](https://img.shields.io/badge/GitHub%20Copilot-24292F?style=flat-square&logo=githubcopilot&logoColor=white)
+<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-licence-dark.svg"><img src="assets/badge-licence-light.svg" alt="Licence: APACHE-2.0" height="30"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-version-dark.svg"><img src="assets/badge-version-light.svg" alt="Version: 0.2.0" height="30"></picture></a> <a href="https://www.npmjs.com/package/bhaweshtibrewal-crew"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-mcp-dark.svg"><img src="assets/badge-mcp-light.svg" alt="Mcp: ON NPM" height="30"></picture></a> <a href="https://bhaweshtibrewal.com/ai-agents/open-source-program-manager-agent/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-site-dark.svg"><img src="assets/badge-site-light.svg" alt="Website of the crew" height="30"></picture></a>
 
-[Install](#quick-install) · [MCP](#use-it-over-mcp) · [What it does](#what-it-does) · [First run](#first-run) · [Use it with](#use-it-with) · [Examples](#example-prompts) · [When to use it](#when-to-use-it) · [All crew members](https://github.com/bhaweshtibrewal/xtarvrse-skills) · [Connect with Bhawesh](#about-the-maker)
+<h3><a href="#quick-install">Install</a> &nbsp;·&nbsp; <a href="https://github.com/bhaweshtibrewal/ai-agents">All 115 AI agents</a></h3>
+
+<p><picture><source media="(max-width: 600px)" srcset="assets/demo-phone.svg"><img src="assets/demo.svg" alt="A captured run of release_check.py: a folder to be made public shows a private term, a missing citation file and an unowned tool, then passes." width="100%"></picture></p>
 
 </div>
 
 **Open Source Program Manager Agent** is a free, open-source AI agent skill. It takes internal skills, tools and code to public repos safely: proves what is yours versus third-party, flags non-commercial and no-licence material, rewrites fresh instead of sanitizing, runs a leak grep, a secret scan and one independent review, then ships each repo with licence, notice, citation, llms.txt, topics and catalogue entry. It works in any agent that loads the open Agent Skills format: Claude Code and the Claude apps, ChatGPT, Gemini, Codex, Cursor, GitHub Copilot and local agents (see [Use it with](#use-it-with)). An `AGENTS.md` copy covers other coding agents.
 
-> **See all 115 AI agents in Bhawesh Tibrewal's AI Crew:** [the crew hub](https://github.com/bhaweshtibrewal/xtarvrse-skills) · [the website with every agent](https://bhaweshtibrewal.com/ai-agents/)
+## What it does
+
+<h3>Your own private words are searched for</h3>
+
+<img align="right" src="assets/row-1.svg" alt="Your own private words are searched for: a captured run" width="470">
+
+Give it a list of terms that must never appear. It shows the line number and which term matched, never the term.
+
+<br clear="all">
+
+<h3>Code of unknown origin is held back</h3>
+
+<img align="right" src="assets/row-2.svg" alt="Code of unknown origin is held back: quoted from the worked example" width="470">
+
+A tool with no author and no licence counts as someone else's until you can prove it is yours.
+
+<br clear="all">
+
+<h3>A second pair of eyes before release</h3>
+
+<img align="right" src="assets/row-3.svg" alt="A second pair of eyes before release: quoted from the worked example" width="470">
+
+A fresh reviewer sees only the repo and the job, and the banner that still said "Studio internal" gets caught.
+
+<br clear="all">
+
+**What it won't do:** rotating a leaked key (use the [Secrets Security Engineer Agent](https://github.com/bhaweshtibrewal/secrets-security-engineer-agent)) or security policy (use the [Security Lead Agent](https://github.com/bhaweshtibrewal/security-lead-agent)).
+
+<details>
+<summary><b>Everything it does, in full</b></summary>
+
+- Gathers provenance evidence for every candidate item and classifies it as yours, third-party or unknown.
+- Sorts licences into permissive, copyleft, non-commercial, source-available, proprietary and none. Never bundles the restricted ones.
+- Gates each item by risk and writes ownership questions as drafts for a human.
+- Rewrites each public item fresh with invented examples instead of scrubbing private documents.
+- Runs a leak grep against a private term list kept outside the repo, plus a secret scan on the tree and the history.
+- Briefs one independent reviewer with the code and the threat model, then runs one fix round.
+- Ships each repo with licence, notice, readme, changelog, citation, llms.txt, metadata and CI, then registers it in the catalogue.
+- Ships `scripts/release_check.py` to check release files, licence wording, vendored code, leaks and the provenance file.
+- **Self-setup.** On first use it reads `.crew/profile.md` and `.crew/open-source-program-manager-agent.md`, detects what it can and asks at most 5 questions with defaults (never a secret, never over your edits). Its release check now proves its own leak scan with a planted canary first and stops (exit 2) if the scan misses it.
+
+</details>
+
+<details>
+<summary><b>Repeat the runs on this page</b></summary>
+
+Every terminal on this page is a captured run of the files in this repo. Nothing in it was edited, long lines are only
+wrapped. To repeat them:
+
+```bash
+git clone https://github.com/bhaweshtibrewal/open-source-program-manager-agent
+cd open-source-program-manager-agent/examples
+python3 ../skills/open-source-program-manager-agent/scripts/release_check.py notes-draft/ --terms terms.txt --provenance provenance-draft.csv
+python3 ../skills/open-source-program-manager-agent/scripts/release_check.py notes-ready/ --terms terms.txt --provenance provenance.csv
+```
+
+</details>
 
 ## Quick install
 
@@ -45,17 +103,8 @@ claude mcp add crew -- npx -y bhaweshtibrewal-crew
 
 Setup lines for other clients are in the [MCP server README](https://github.com/bhaweshtibrewal/bhaweshtibrewal-crew#readme).
 
-## What it does
-
-- Gathers provenance evidence for every candidate item and classifies it as yours, third-party or unknown.
-- Sorts licences into permissive, copyleft, non-commercial, source-available, proprietary and none. Never bundles the restricted ones.
-- Gates each item by risk and writes ownership questions as drafts for a human.
-- Rewrites each public item fresh with invented examples instead of scrubbing private documents.
-- Runs a leak grep against a private term list kept outside the repo, plus a secret scan on the tree and the history.
-- Briefs one independent reviewer with the code and the threat model, then runs one fix round.
-- Ships each repo with licence, notice, readme, changelog, citation, llms.txt, metadata and CI, then registers it in the catalogue.
-- Ships `scripts/release_check.py` to check release files, licence wording, vendored code, leaks and the provenance file.
-- **Self-setup.** On first use it reads `.crew/profile.md` and `.crew/open-source-program-manager-agent.md`, detects what it can and asks at most 5 questions with defaults (never a secret, never over your edits). Its release check now proves its own leak scan with a planted canary first and stops (exit 2) if the scan misses it.
+<details>
+<summary><b>First run, how it works and the rules it follows</b></summary>
 
 ## First run
 
@@ -64,6 +113,26 @@ Install it and ask for a task. The first time, it looks for `.crew/profile.md` (
 5 short questions with a default for each and shows what it will save before saving it. Say "skip" to use the
 defaults and get the task done now, or "reconfigure" later to change the answers. It never stores a secret (only the
 name of an environment variable) and never overwrites a line you edited.
+
+## How it works
+
+1. The skill is one folder: `skills/open-source-program-manager-agent/SKILL.md`.
+2. The agent loads it when a request matches the skill's description, or when it is asked for by name.
+3. It follows the written workflow step by step and asks only for what is missing.
+4. The skill is plain Markdown: no binary, no background process and no account.
+
+## Rules it follows
+
+From `SKILL.md`, word for word:
+
+- Work in short, plain sentences.
+- Ask only what you need. If the user gave enough, go ahead and say what you assumed.
+- Never invent facts, numbers or quotes.
+
+</details>
+
+<details>
+<summary><b>When to use it and example prompts</b></summary>
 
 ## When to use it
 
@@ -83,20 +152,10 @@ Our team wants to open-source six internal helper scripts. Work out which ones a
 file, then prepare the safe ones as public repos. Do not publish anything yet.
 ```
 
-## How it works
+</details>
 
-1. The skill is one folder: `skills/open-source-program-manager-agent/SKILL.md`.
-2. The agent loads it when a request matches the skill's description, or when it is asked for by name.
-3. It follows the written workflow step by step and asks only for what is missing.
-4. The skill is plain Markdown: no binary, no background process and no account.
-
-## Rules it follows
-
-From `SKILL.md`, word for word:
-
-- Work in short, plain sentences.
-- Ask only what you need. If the user gave enough, go ahead and say what you assumed.
-- Never invent facts, numbers or quotes.
+<details>
+<summary><b>Use it with Claude, ChatGPT, Gemini, Codex, Cursor, GitHub Copilot and local agents</b></summary>
 
 ## Use it with
 
@@ -104,7 +163,7 @@ Open Source Program Manager Agent is one folder in the open Agent Skills format 
 
 | Where | How to add it | Docs |
 |---|---|---|
-| Claude Code | Run `/plugin marketplace add bhaweshtibrewal/xtarvrse-skills` then `/plugin install open-source-program-manager-agent@xtarvrse-skills` or copy `skills/open-source-program-manager-agent/` into `~/.claude/skills/` | [Skills](https://code.claude.com/docs/en/skills) |
+| Claude Code | Run `/plugin marketplace add bhaweshtibrewal/ai-agents` then `/plugin install open-source-program-manager-agent@bhaweshtibrewal` or copy `skills/open-source-program-manager-agent/` into `~/.claude/skills/` | [Skills](https://code.claude.com/docs/en/skills) |
 | Claude apps (web, desktop, mobile) | Zip `skills/open-source-program-manager-agent/` and upload it as a skill, with code execution on | [Using skills](https://support.claude.com/en/articles/12512180-using-skills-in-claude) |
 | Claude API | Upload the folder with the Skills API (`/v1/skills`) | [Agent Skills](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) |
 | ChatGPT (Business, Enterprise, Healthcare and Edu) | Skills, then Add, then Upload from your computer | [Skills in ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt) |
@@ -127,15 +186,20 @@ mkdir -p ~/.agents/skills && cp -R open-source-program-manager-agent/skills/open
 
 Helper scripts run only where the agent can run code. The Gemini app and the Claude API give them no internet access.
 
+</details>
+
+<details>
+<summary><b>FAQ</b></summary>
+
 ## FAQ
 
 ### What is Open Source Program Manager Agent?
 
-Open Source Program Manager Agent is a free, open-source AI agent skill published as part of Xtarvrse Skills. It takes internal skills, tools and code to public repos safely: proves what is yours versus third-party, flags non-commercial and no-licence material, rewrites fresh instead of sanitizing, runs a leak grep, a secret scan and one independent review, then ships each repo with licence, notice, citation, llms.txt, topics and catalogue entry.
+Open Source Program Manager Agent is a free, open-source AI agent skill published as part of Bhawesh Tibrewal's AI Crew. It takes internal skills, tools and code to public repos safely: proves what is yours versus third-party, flags non-commercial and no-licence material, rewrites fresh instead of sanitizing, runs a leak grep, a secret scan and one independent review, then ships each repo with licence, notice, citation, llms.txt, topics and catalogue entry.
 
 ### Is Open Source Program Manager Agent a Claude skill?
 
-Yes. Open Source Program Manager Agent is a Claude skill in the open Agent Skills format: Claude Code, the Claude apps and the Claude API all load `SKILL.md` folders. It also installs as a Claude Code plugin from the Xtarvrse marketplace.
+Yes. Open Source Program Manager Agent is a Claude skill in the open Agent Skills format: Claude Code, the Claude apps and the Claude API all load `SKILL.md` folders. It also installs as a Claude Code plugin from the crew marketplace.
 
 ### Does Open Source Program Manager Agent work with ChatGPT and Gemini?
 
@@ -157,13 +221,18 @@ Run `npx skills add bhaweshtibrewal/open-source-program-manager-agent`. The othe
 
 Yes. It is licensed under Apache-2.0, so it can be used, changed and shared, in commercial work too.
 
+</details>
+
+<details>
+<summary><b>Every install route</b></summary>
+
 ## Install
 
-### 1. From the Xtarvrse marketplace (all skills)
+### 1. From the crew marketplace (all agents)
 
 ```text
-/plugin marketplace add bhaweshtibrewal/xtarvrse-skills
-/plugin install open-source-program-manager-agent@xtarvrse-skills
+/plugin marketplace add bhaweshtibrewal/ai-agents
+/plugin install open-source-program-manager-agent@bhaweshtibrewal
 ```
 
 ### 2. From this repo alone
@@ -195,6 +264,11 @@ tool is under [Use it with](#use-it-with). An agent that does not load skills ca
 
 Installer commands change between versions. If one fails, check it against your tool's docs.
 
+</details>
+
+<details>
+<summary><b>Repo layout and checks</b></summary>
+
 ## Repo layout
 
 ```text
@@ -208,7 +282,7 @@ tools/check_repo.py               lint: leaks, ids, contact details, house style
 .claude-plugin/marketplace.json   single-plugin marketplace
 .github/workflows/check.yml       CI: lint, skill format check, gitleaks
 CHANGELOG.md                      release notes
-assets/                           banner and social preview images
+assets/                           header, demo and social preview images
 llms.txt                          a short map of this repo for coding agents
 CITATION.cff                      how to cite this repo
 .github/repo-meta.json            GitHub description and topics
@@ -226,6 +300,8 @@ pip install skills-ref && agentskills validate skills/open-source-program-manage
 
 In CI the word list comes from the `CHECK_BANNED_WORDS` repo secret (the words themselves, one per line) and the
 allow list from the `CHECK_ALLOW_PATTERNS` repo secret (one pattern per line).
+
+</details>
 
 ## About the maker
 
@@ -245,4 +321,4 @@ Apache License 2.0. See `LICENSE` and `NOTICE`. To cite this repo, use `CITATION
 
 Open Source Program Manager Agent, Copyright 2026 Bhawesh Tibrewal.
 
-> **See all 115 AI agents in Bhawesh Tibrewal's AI Crew:** [the crew hub](https://github.com/bhaweshtibrewal/xtarvrse-skills) · [the website with every agent](https://bhaweshtibrewal.com/ai-agents/)
+> **See all 115 AI agents in Bhawesh Tibrewal's AI Crew:** [the crew hub](https://github.com/bhaweshtibrewal/ai-agents) · [the website with every agent](https://bhaweshtibrewal.com/ai-agents/)

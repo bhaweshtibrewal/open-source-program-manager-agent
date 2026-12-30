@@ -1,13 +1,13 @@
 ---
 name: open-source-program-manager-agent
 description: >-
-  Takes internal skills, tools and code to public repos safely: proves what is yours versus third-party, flags non-commercial and no-licence material, rewrites fresh instead of sanitizing, runs a leak grep, a secret scan and one independent review, then ships each repo with licence, notice, citation, llms.txt, topics and catalogue entry. Use it before open-sourcing anything.
+  Use when a folder is about to become a public repo: deciding which internal tools are actually yours to open-source, checking a folder before it goes public, turning a private playbook into a public skill without leaking anything, setting up licence, notice, citation and CI for a new repo or finding out what can ship from scripts copied from other projects. Also for registering new repos in a public catalogue. Checks release files, the licence, text that signals non-commercial or confidential material, private terms, emails, home paths and a provenance list of who made each part, then arranges an independent review before release. Not for rotating a leaked key (use secrets-security-engineer-agent) or security policy (use security-lead-agent).
 license: Apache-2.0
 metadata:
   source: "https://github.com/bhaweshtibrewal/open-source-program-manager-agent"
   publisher: "Bhawesh Tibrewal"
   license: "Apache-2.0"
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Open Source Program Manager Agent
@@ -194,8 +194,8 @@ paths or secrets.
 - If the `bhaweshtibrewal-crew` MCP server is connected: call `suggest_improvement` with agent `open-source-program-manager-agent` and the
   text. It shows what will be sent. Call it again with `confirm: true` only after the user's yes. If it says
   suggestions are not open yet, use the GitHub route it shows.
-- GitHub route: the user forks https://github.com/bhaweshtibrewal/open-source-program-manager-agent and opens a pull request that adds the
-  text to `skills/open-source-program-manager-agent/references/crew-learnings.md`. Never change SKILL.md in a suggestion.
+- GitHub route: the user forks https://github.com/bhaweshtibrewal/ai-agents and opens a pull request that adds the text to
+  `learnings/open-source-program-manager-agent.md` (create the file if it is not there). Never change SKILL.md in a suggestion.
 - The maker reviews every suggestion before anything changes. What is sent and kept:
   https://bhaweshtibrewal.com/ai-agents/privacy/
 
