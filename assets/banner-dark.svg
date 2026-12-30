@@ -127,27 +127,27 @@
 <line x1="965.1" y1="324.1" x2="927.2" y2="149.9" stroke="#6EA8FE" stroke-opacity="0.35" stroke-width="1.2"/>
 <line x1="892.4" y1="61.6" x2="927.2" y2="149.9" stroke="#6EA8FE" stroke-opacity="0.35" stroke-width="1.2"/>
 <line x1="892.4" y1="61.6" x2="766.6" y2="173.3" stroke="#6EA8FE" stroke-opacity="0.35" stroke-width="1.2"/>
-<circle cx="766.6" cy="173.3" r="20" fill="url(#halo)"/>
+<circle cx="766.6" cy="173.3" r="20" fill="#6EA8FE" fill-opacity=".14"/>
 <circle cx="766.6" cy="173.3" r="4.2" fill="#6EA8FE"/>
-<circle cx="766.6" cy="173.3" r="9" fill="none" stroke="#6EA8FE" stroke-opacity=".45"/>
-<circle cx="944.6" cy="234.7" r="20" fill="url(#halo)"/>
+<circle cx="766.6" cy="173.3" r="9" fill="none" stroke="#6EA8FE" stroke-opacity=".5"/>
+<circle cx="944.6" cy="234.7" r="20" fill="#6EA8FE" fill-opacity=".14"/>
 <circle cx="944.6" cy="234.7" r="4.2" fill="#6EA8FE"/>
-<circle cx="944.6" cy="234.7" r="9" fill="none" stroke="#6EA8FE" stroke-opacity=".45"/>
-<circle cx="1171.8" cy="133.3" r="20" fill="url(#halo)"/>
+<circle cx="944.6" cy="234.7" r="9" fill="none" stroke="#6EA8FE" stroke-opacity=".5"/>
+<circle cx="1171.8" cy="133.3" r="20" fill="#6EA8FE" fill-opacity=".14"/>
 <circle cx="1171.8" cy="133.3" r="4.2" fill="#6EA8FE"/>
-<circle cx="1171.8" cy="133.3" r="9" fill="none" stroke="#6EA8FE" stroke-opacity=".45"/>
-<circle cx="785.1" cy="258.9" r="20" fill="url(#halo)"/>
+<circle cx="1171.8" cy="133.3" r="9" fill="none" stroke="#6EA8FE" stroke-opacity=".5"/>
+<circle cx="785.1" cy="258.9" r="20" fill="#6EA8FE" fill-opacity=".14"/>
 <circle cx="785.1" cy="258.9" r="4.2" fill="#6EA8FE"/>
-<circle cx="785.1" cy="258.9" r="9" fill="none" stroke="#6EA8FE" stroke-opacity=".45"/>
-<circle cx="927.2" cy="149.9" r="20" fill="url(#halo)"/>
+<circle cx="785.1" cy="258.9" r="9" fill="none" stroke="#6EA8FE" stroke-opacity=".5"/>
+<circle cx="927.2" cy="149.9" r="20" fill="#6EA8FE" fill-opacity=".14"/>
 <circle cx="927.2" cy="149.9" r="4.2" fill="#6EA8FE"/>
-<circle cx="927.2" cy="149.9" r="9" fill="none" stroke="#6EA8FE" stroke-opacity=".45"/>
-<circle cx="965.1" cy="324.1" r="20" fill="url(#halo)"/>
+<circle cx="927.2" cy="149.9" r="9" fill="none" stroke="#6EA8FE" stroke-opacity=".5"/>
+<circle cx="965.1" cy="324.1" r="20" fill="#6EA8FE" fill-opacity=".14"/>
 <circle cx="965.1" cy="324.1" r="4.2" fill="#6EA8FE"/>
-<circle cx="965.1" cy="324.1" r="9" fill="none" stroke="#6EA8FE" stroke-opacity=".45"/>
-<circle cx="892.4" cy="61.6" r="20" fill="url(#halo)"/>
+<circle cx="965.1" cy="324.1" r="9" fill="none" stroke="#6EA8FE" stroke-opacity=".5"/>
+<circle cx="892.4" cy="61.6" r="20" fill="#6EA8FE" fill-opacity=".14"/>
 <circle cx="892.4" cy="61.6" r="4.2" fill="#6EA8FE"/>
-<circle cx="892.4" cy="61.6" r="9" fill="none" stroke="#6EA8FE" stroke-opacity=".45"/>
+<circle cx="892.4" cy="61.6" r="9" fill="none" stroke="#6EA8FE" stroke-opacity=".5"/>
 <circle cx="793.0" cy="389.3" r="1.0" fill="#7C776E" fill-opacity=".5"/>
 <circle cx="469.0" cy="157.8" r="0.7" fill="#7C776E" fill-opacity=".5"/>
 <circle cx="1040.2" cy="233.1" r="0.8" fill="#7C776E" fill-opacity=".5"/>
@@ -211,9 +211,9 @@
 <rect width="1280" height="400" fill="url(#fade)"/>
 </g>
 <rect x=".5" y=".5" width="1279" height="399" rx="18" fill="none" stroke="#2A2A31"/>
-<rect x="56" y="52" width="323" height="30" rx="15" fill="#15151A" stroke="#2A2A31"/>
+<rect x="56" y="52" width="449" height="30" rx="15" fill="#15151A" stroke="#2A2A31"/>
 <circle cx="73" cy="67" r="4.5" fill="#6EA8FE"/>
-<text x="87" y="72" font-family="Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12.5" letter-spacing="1.4" fill="#B9B4AA">XTARVRSE SKILLS  ·  ENGINEERING</text>
+<text x="87" y="72" font-family="Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12.5" letter-spacing="1.4" fill="#B9B4AA">BHAWESH TIBREWAL  ·  AI AGENT  ·  ENGINEERING</text>
 <text x="53" y="157" font-family="Geist, Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="60" font-weight="700" letter-spacing="-1.8" fill="#F6F3EC">Open Source</text>
 <text x="53" y="220" font-family="Geist, Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="60" font-weight="700" letter-spacing="-1.8" fill="#F6F3EC">Program Manager Agent</text>
 <text x="56" y="267" font-family="Geist, Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="22" fill="#B9B4AA">Takes internal skills, tools and code to public repos safely</text>
