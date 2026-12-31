@@ -2,6 +2,10 @@
 
 All notable changes to Open Source Program Manager Agent are listed here. Versions follow semantic versioning.
 
+## Unreleased
+
+- The tests run on Python 3.9 too, the Python that comes with a Mac.
+
 ## v0.5.3
 
 - The page has a new title: "Open Source Program Manager: see what your code gives away before you publish it". What it runs in stands in the first line under it.
