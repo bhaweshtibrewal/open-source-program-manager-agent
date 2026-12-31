@@ -2,7 +2,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.png">
-  <img src="assets/header-light.png" alt="Open Source Program Manager Agent: Takes internal skills, tools and code to public repos safely. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
+  <img src="assets/header-light.png" alt="Open Source Program Manager Agent: Find the private project name and the unowned code before your repo goes public. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
 </picture>
 
 # Open Source Program Manager Agent: AI agent skill
