@@ -2,9 +2,10 @@
 
 All notable changes to Open Source Program Manager Agent are listed here. Versions follow semantic versioning.
 
-## Unreleased
+## v0.6.0
 
 - The tests run on Python 3.9 too, the Python that comes with a Mac.
+- The README, `SKILL.md` and `AGENTS.md` point to the whole AI crew without a number, so they stay true when an agent joins.
 
 ## v0.5.3
 
