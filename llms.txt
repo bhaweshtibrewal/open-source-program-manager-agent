@@ -1,6 +1,6 @@
 # Open Source Program Manager Agent
 
-> Open Source Program Manager Agent: an AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. It takes internal skills, tools and code to public repos safely: proves what is yours versus third-party, flags non-commercial and no-licence material, rewrites fresh instead of sanitizing, runs a leak grep, a. Free under Apache-2.0.
+> Open Source Program Manager Agent: an AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. Find the private project name and the unowned code before your repo goes public. Checks release files, the licence, text that signals non-commercial or confidential material, private terms, emails, home paths and a provenance list of who made each part, then arranges an independent review before release. Free under Apache-2.0.
 
 Open Source Program Manager Agent is part of Bhawesh Tibrewal's AI Crew (https://github.com/bhaweshtibrewal/ai-agents).
 Made by Bhawesh Tibrewal. Source: https://github.com/bhaweshtibrewal/open-source-program-manager-agent. Apache-2.0. See NOTICE.
