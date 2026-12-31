@@ -1,7 +1,7 @@
 {
   "name": "open-source-program-manager-agent",
   "description": "Use when a folder is about to become a public repo: deciding which internal tools are actually yours to open-source, checking a folder before it goes public, turning a private playbook into a public skill without leaking anything, setting up licence, notice, citation and CI for a new repo or finding out what can ship from scripts copied from other projects. Also for registering new repos in a public catalogue. Checks release files, the licence, text that signals non-commercial or confidential material, private terms, emails, home paths and a provenance list of who made each part, then arranges an independent review before release. Not for rotating a leaked key (use secrets-security-engineer-agent) or security policy (use security-lead-agent).",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "author": {
     "name": "Bhawesh Tibrewal"
   },

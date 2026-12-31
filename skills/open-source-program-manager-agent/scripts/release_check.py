@@ -22,7 +22,8 @@ Checks:
   unread      a file that is not text and has no known image, font, media or archive ending: open it by hand
   provenance  rows in a provenance CSV whose decision does not match their origin and licence
 
-Every file is read whatever its ending, hidden files too. What it does not see: text inside images, PDFs, archives and
+Every file is read whatever its ending, hidden files too. Of a link the place it leads to is checked, because that text is what
+git publishes. The file behind it is not opened. What it does not see: text inside images, PDFs, archives and
 other binary files (they are listed), the git history, the folders .git, node_modules, .venv and __pycache__. It does not
 know a name or a customer that is not on the terms list. Without --terms the output says that private terms were not checked.
 
@@ -55,7 +56,8 @@ RESTRICTED = [
     ("confidential", re.compile(r"\bconfidential\b|do not distribute|internal use only", re.I)),
 ]
 LICENCE_NAME_RE = re.compile(r"^(?i:LICEN[CS]E|COPYING|NOTICE)(?:[-_][A-Z0-9]+)?(?:\.[A-Za-z]+)?$")
-EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+# The limits are those of real addresses. Without them one long line of letters takes minutes.
+EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,255}\.[A-Za-z]{2,63}")
 EMAIL_OK = ("users.noreply.github.com", "example.com", "example.org", "example.net")
 HOME_RE = re.compile(r"(?:/(?:Users|home)/(?!<)[\w.-]+/|[A-Za-z]:\\\\?Users\\\\?[\w.-]+)")
 IP_RE = re.compile(r"\b(?:10(?:\.\d{1,3}){3}|192\.168(?:\.\d{1,3}){2}|172\.(?:1[6-9]|2\d|3[01])(?:\.\d{1,3}){2})\b")
@@ -119,10 +121,11 @@ def _files(root: pathlib.Path, exclude: set[pathlib.Path], seen: dict):
     """(path, text) of every file that can be read. seen gets what was read and what was not."""
     for folder, dirs, names in os.walk(root, onerror=lambda e: seen["unread"].append(str(e.filename))):
         seen["skipped"] += sorted(str(pathlib.Path(folder, d)) for d in dirs if d in SKIP_DIRS and d != ".git")
+        seen["links"] += [p.relative_to(root).as_posix() for p in sorted(pathlib.Path(folder, n) for n in dirs + names) if p.is_symlink()]
         dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS)
         for name in sorted(names):
             p = pathlib.Path(folder, name)
-            if not p.is_file() or p.resolve() in exclude:
+            if p.is_symlink() or not p.is_file() or p.resolve() in exclude:
                 continue
             if p.suffix.lower() in BINARY_SUFFIXES:
                 seen["binary"].append(p.relative_to(root).as_posix())
@@ -139,7 +142,7 @@ def _files(root: pathlib.Path, exclude: set[pathlib.Path], seen: dict):
 
 
 def new_seen() -> dict:
-    return {"read": 0, "binary": [], "unread": [], "skipped": []}
+    return {"read": 0, "links": [], "binary": [], "unread": [], "skipped": []}
 
 
 def read_text(path: str) -> str:
@@ -223,6 +226,16 @@ def check_repo(root: pathlib.Path, terms: list[str], exclude: set[pathlib.Path],
     allow_res = [re.compile(a) for a in (allow or [])]
     term_res = [(i, term_pattern(t)) for i, t in enumerate(terms, 1)]
 
+    def leaks(where, line):
+        for m in EMAIL_RE.finditer(line):
+            domain = m.group(0).lower().rsplit("@", 1)[1]
+            if not any(domain == ok or domain.endswith("." + ok) for ok in EMAIL_OK):
+                add("leak", where, "email address")
+        if HOME_RE.search(line):
+            add("leak", where, "personal home path")
+        if IP_RE.search(line):
+            add("leak", where, "private network address")
+
     for path, text in _files(root, exclude, seen):
         text = unicodedata.normalize("NFC", text)
         rel = path.relative_to(root).as_posix()
@@ -240,14 +253,15 @@ def check_repo(root: pathlib.Path, terms: list[str], exclude: set[pathlib.Path],
                 labels = [label for label, rx in RESTRICTED if rx.search(line)]
                 if labels:
                     add("restricted", where, f"text suggests {' and '.join(labels)} material; confirm the right to publish")
-            for m in EMAIL_RE.finditer(line):
-                domain = m.group(0).lower().rsplit("@", 1)[1]
-                if not any(domain == ok or domain.endswith("." + ok) for ok in EMAIL_OK):
-                    add("leak", where, "email address")
-            if HOME_RE.search(line):
-                add("leak", where, "personal home path")
-            if IP_RE.search(line):
-                add("leak", where, "private network address")
+            leaks(where, line)
+    for rel in seen["links"]:  # git publishes the text of a link, not the file it leads to
+        target = unicodedata.normalize("NFC", os.readlink(root / rel))
+        for i, rx in term_res:
+            if rx.search(unicodedata.normalize("NFC", rel)):
+                add("leak", rel, f"private term #{i} in the file name")
+            if rx.search(target):
+                add("leak", rel, f"private term #{i} in the place this link leads to")
+        leaks(f"{rel} (the place this link leads to)", target + "/")
     for name in seen["unread"]:
         add("unread", name, "not text, so nothing in it was checked; open it by hand")
     return out
@@ -319,7 +333,7 @@ def main(argv: list[str]) -> int:
         notes.append("the terms file is inside this folder and was not scanned: keep it out of the public repo")
     if not opts["--provenance"]:
         notes.append("provenance was not checked: no --provenance file")
-    for key, what in (("binary", "binary file(s) not read, look at them by hand"), ("skipped", "folder(s) skipped")):
+    for key, what in (("links", "link(s), only the place they lead to was checked"), ("binary", "binary file(s) not read, look at them by hand"), ("skipped", "folder(s) skipped")):
         if seen[key]:
             more = f" and {len(seen[key]) - 20} more" if len(seen[key]) > 20 else ""
             notes.append(f"{len(seen[key])} {what}: " + ", ".join(seen[key][:20]) + more)

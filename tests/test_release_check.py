@@ -284,3 +284,26 @@ def test_provenance_file_without_rows_or_columns_stops():
     csv_file.write_bytes("﻿Path,Origin,License,Decision,Notice\na.py,Third-party,MIT,Ship,TRUE\n".encode())
     code, text = _cli(repo, "--terms", terms, "--provenance", csv_file)
     assert code == 0, text
+
+
+# Independent review of 2026-12-31.
+def test_of_a_link_the_place_it_leads_to_is_checked():
+    repo, terms = _repo_and_terms("Acme Corp\n")
+    home = "/" + "Users/jane.doe/clients"
+    (repo / "data.txt").symlink_to(home + "/acme corp/secret.txt")
+    (repo / "folder").symlink_to("/" + "home/jane")
+    (repo / "node_modules").symlink_to(home)
+    (repo / "fine.md").symlink_to("README.md")
+    code, out = _cli(str(repo), "--terms", str(terms))[:2]
+    assert code == 1 and "4 link(s)" in out and "jane" not in out, out
+    for where in ("data.txt", "folder", "node_modules"):
+        assert f"{where} (the place this link leads to): leak: personal home path" in out, out
+    assert "data.txt: leak: private term #1" in out and "fine.md (" not in out, out
+
+
+def test_one_long_line_does_not_stop_the_check():
+    import time
+    start = time.time()
+    assert not rc.EMAIL_RE.search("ab12" * 250_000) and not rc.EMAIL_RE.search("a@" + "b" * 500_000)
+    assert time.time() - start < 5
+    assert rc.EMAIL_RE.search("x" * 300 + "jane" + "@" + "corp.test")

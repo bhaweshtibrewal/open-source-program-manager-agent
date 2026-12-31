@@ -2,6 +2,12 @@
 
 All notable changes to Open Source Program Manager Agent are listed here. Versions follow semantic versioning.
 
+## v0.5.2
+
+- Fixed: links were passed over without a word when they led nowhere on this computer or to a folder. Git publishes the text of a link, which can hold a home path or the name of a customer. `release_check.py` lists every link now and checks the place it leads to. It no longer opens the file behind a link.
+- Fixed: one very long line of letters and digits stopped the check for many minutes.
+- If you published a repo with links in it, run the check again.
+
 ## v0.5.1
 
 - Fixed: the leak check read only files with a short list of endings. A private name in `app.tsx`, `main.go`, a notebook, a `.rst` file or `.env.local` was never seen and never mentioned. Every text file is read now.
