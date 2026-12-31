@@ -3,6 +3,8 @@
 Strings that look like private data (emails, home paths, network addresses) are built from parts at runtime so this
 file itself stays clean for the repo's own lint and secret scan.
 """
+from __future__ import annotations
+
 import importlib.util
 import json
 import pathlib
