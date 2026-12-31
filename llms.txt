@@ -5,7 +5,7 @@
 Open Source Program Manager Agent is part of Bhawesh Tibrewal's AI Crew (https://github.com/bhaweshtibrewal/ai-agents).
 Made by Bhawesh Tibrewal. Source: https://github.com/bhaweshtibrewal/open-source-program-manager-agent. Apache-2.0. See NOTICE.
 Made by Bhawesh Tibrewal (https://github.com/bhaweshtibrewal). Help: https://www.linkedin.com/in/bhaweshtibrewal
-Licence: Apache-2.0. Version: 0.5.2. The skill file is the source of truth for the workflow.
+Licence: Apache-2.0. Version: 0.5.3. The skill file is the source of truth for the workflow.
 
 Self-setup: on first use it reads .crew/profile.md and .crew/open-source-program-manager-agent.md, detects what it can and asks at most 5 questions with defaults; "reconfigure" asks again. Its release check now proves its own leak scan with a planted canary first and stops (exit 2) if the scan misses it.
 ## Use it with

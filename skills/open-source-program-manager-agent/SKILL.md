@@ -7,7 +7,7 @@ metadata:
   source: "https://github.com/bhaweshtibrewal/open-source-program-manager-agent"
   publisher: "Bhawesh Tibrewal"
   license: "Apache-2.0"
-  version: "0.5.2"
+  version: "0.5.3"
 ---
 
 # Open Source Program Manager Agent

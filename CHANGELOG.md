@@ -2,6 +2,12 @@
 
 All notable changes to Open Source Program Manager Agent are listed here. Versions follow semantic versioning.
 
+## v0.5.3
+
+- The page has a new title: "Open Source Program Manager: see what your code gives away before you publish it". What it runs in stands in the first line under it.
+- New part "Make this agent better": how to report a wrong answer or change the text in the browser, without a terminal.
+- `tools/check_repo.py` is the crew's current copy.
+
 ## v0.5.2
 
 - Fixed: links were passed over without a word when they led nowhere on this computer or to a folder. Git publishes the text of a link, which can hold a home path or the name of a customer. `release_check.py` lists every link now and checks the place it leads to. It no longer opens the file behind a link.
