@@ -11,7 +11,7 @@
 
 Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
-<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-licence-dark.svg"><img src="assets/badge-licence-light.svg" alt="Licence: APACHE-2.0" height="30"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-version-dark.svg"><img src="assets/badge-version-light.svg" alt="Version: 0.5.0" height="30"></picture></a> <a href="https://www.npmjs.com/package/bhaweshtibrewal-crew"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-mcp-dark.svg"><img src="assets/badge-mcp-light.svg" alt="Mcp: ON NPM" height="30"></picture></a> <a href="https://bhaweshtibrewal.com/ai-agents/open-source-program-manager-agent/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-site-dark.svg"><img src="assets/badge-site-light.svg" alt="Website of the crew" height="30"></picture></a>
+<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-licence-dark.svg"><img src="assets/badge-licence-light.svg" alt="Licence: APACHE-2.0" height="30"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-version-dark.svg"><img src="assets/badge-version-light.svg" alt="Version: 0.5.1" height="30"></picture></a> <a href="https://www.npmjs.com/package/bhaweshtibrewal-crew"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-mcp-dark.svg"><img src="assets/badge-mcp-light.svg" alt="Mcp: ON NPM" height="30"></picture></a> <a href="https://bhaweshtibrewal.com/ai-agents/open-source-program-manager-agent/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-site-dark.svg"><img src="assets/badge-site-light.svg" alt="Website of the crew" height="30"></picture></a>
 
 <h3><a href="#quick-install">Install</a> &nbsp;·&nbsp; <a href="https://github.com/bhaweshtibrewal/ai-agents">The whole AI crew</a></h3>
 
@@ -59,7 +59,9 @@ A fresh reviewer sees only the repo and the job, and the banner that still said 
 - Runs a leak grep against a private term list kept outside the repo, plus a secret scan on the tree and the history.
 - Briefs one independent reviewer with the code and the threat model, then runs one fix round.
 - Ships each repo with licence, notice, readme, changelog, citation, llms.txt, metadata and CI, then registers it in the catalogue.
-- Ships `scripts/release_check.py` to check release files, licence wording, vendored code, leaks and the provenance file.
+- Ships `scripts/release_check.py` to check release files, licence wording, vendored code, leaks and the provenance file. It
+  reads every text file and names what it could not read. It does not see the git history, text inside images or a name
+  that is not on your terms list.
 - **Self-setup.** On first use it reads `.crew/profile.md` and `.crew/open-source-program-manager-agent.md`, detects what it can and asks at most 5 questions with defaults (never a secret, never over your edits). Its release check now proves its own leak scan with a planted canary first and stops (exit 2) if the scan misses it.
 
 </details>

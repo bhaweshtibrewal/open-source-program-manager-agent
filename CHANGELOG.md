@@ -2,6 +2,16 @@
 
 All notable changes to Open Source Program Manager Agent are listed here. Versions follow semantic versioning.
 
+## v0.5.1
+
+- Fixed: the leak check read only files with a short list of endings. A private name in `app.tsx`, `main.go`, a notebook, a `.rst` file or `.env.local` was never seen and never mentioned. Every text file is read now.
+- Fixed: a UTF-16 or old Windows text file was skipped without a word. It is read now. A file that is not text is a finding, and images, fonts and archives are listed as not read.
+- Fixed: without `--terms`, or with `--terms` and no file name behind it, the run looked clean. It now says that private terms were not checked. An empty terms file stops the run.
+- Fixed: a private term that wraps over a line, or that stands in a file name, was not found.
+- Fixed: an address at `myexample.com` passed as `example.com`.
+- Fixed: a provenance file without rows passed. A header in capitals and a column named `license` are read now.
+- The run says how many files it read.
+
 ## v0.5.0
 
 - When a task belongs to another agent and the crew's MCP server is not connected, this agent names the one that fits and asks before it opens anything. It never follows a web page.

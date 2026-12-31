@@ -40,7 +40,9 @@ A plain text file, one term per line, kept outside the repo and never committed:
   requests from forks never get the secret.
 - Add a term the moment a reviewer finds a new leak class, so it can never come back.
 - `scripts/release_check.py --terms <file>` reports the line and the term's number in the list, never the term itself,
-  so the check output is safe to paste into an issue.
+  so the check output is safe to paste into an issue. It finds a term that wraps over a line and a term in a file name.
+- It reads every file that holds text, whatever its ending. It cannot read text inside images, PDFs or archives: it names
+  those files, so look at them by hand. A file it cannot read at all is a finding.
 
 ## Built-in leak patterns
 

@@ -7,7 +7,7 @@ metadata:
   source: "https://github.com/bhaweshtibrewal/open-source-program-manager-agent"
   publisher: "Bhawesh Tibrewal"
   license: "Apache-2.0"
-  version: "0.5.0"
+  version: "0.5.1"
 ---
 
 # Open Source Program Manager Agent
@@ -210,7 +210,9 @@ paths or secrets.
 - `references/independent-review.md`: Reviewer card and finding format.
 - `references/release-checklist.md`: Repo files, CI shape, metadata and catalogue registration.
 - `references/worked-example.md`: Worked example: three internal tools, one release.
-- `scripts/release_check.py`: release files, licence flags, leak grep and provenance check.
+- `scripts/release_check.py`: release files, licence flags, leak grep and provenance check. It does not see the git
+  history, text inside images, PDFs or archives or a name that is not on the terms list. Without `--terms` it says that
+  private terms were not checked: that run is not a pass.
 
 Scripts ship with the plugin install or a clone of this repo.
 

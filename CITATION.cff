@@ -9,7 +9,7 @@ authors:
 repository-code: "https://github.com/bhaweshtibrewal/open-source-program-manager-agent"
 url: "https://github.com/bhaweshtibrewal/ai-agents"
 license: Apache-2.0
-version: "0.5.0"
+version: "0.5.1"
 date-released: 2026-12-31
 keywords:
   - "AI open source program manager"

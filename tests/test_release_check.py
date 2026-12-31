@@ -203,3 +203,84 @@ def test_self_test_reports_a_blind_scanner():
         assert "email" in mod.self_test([], [])
     finally:
         mod.check_repo = real
+
+
+# Mistakes found on 2026-12-31: files with other endings were never read, and nothing said so.
+def _cli(*args):
+    p = subprocess.run([sys.executable, "-I", str(SCRIPT), *map(str, args)], capture_output=True, text=True,
+                       cwd=tempfile.mkdtemp())
+    return p.returncode, p.stdout + p.stderr
+
+
+def _repo_and_terms(terms="Acme Corp\n"):
+    base = pathlib.Path(tempfile.mkdtemp())
+    (base / "repo").mkdir()
+    repo = make_repo(base / "repo")
+    (base / "terms.txt").write_bytes(terms if isinstance(terms, bytes) else terms.encode())
+    return repo, base / "terms.txt"
+
+
+LEAK = "ACME corp, /" + "Users/sam/x, sam" + AT + "canary-mail.test\n"
+
+
+def test_every_ending_is_read():
+    repo, terms = _repo_and_terms()
+    names = ("app.tsx", "main.go", "note.ipynb", "a.rst", ".env.local", "Makefile", "x.lock")
+    for n in names:
+        (repo / n).write_text(LEAK)
+    (repo / "win.txt").write_bytes(LEAK.encode("utf-16"))
+    (repo / "old.csv").write_bytes(b"caf\xe9;" + LEAK.encode())
+    code, text = _cli(repo, "--terms", terms)
+    assert code == 1
+    for n in names + ("win.txt", "old.csv"):
+        assert text.count(f"{n}:1: leak: ") == 3, (n, text)
+
+
+def test_a_file_that_is_not_text_is_a_finding_and_an_image_is_named():
+    repo, terms = _repo_and_terms()
+    (repo / "logo.png").write_bytes(b"\x89PNG\0\0")
+    code, text = _cli(repo, "--terms", terms)
+    assert code == 0 and "1 binary file(s) not read" in text and "logo.png" in text, text
+    (repo / "data.db").write_bytes(b"SQLite\0\0")
+    (repo / "nomark.txt").write_bytes("Acme Corp".encode("utf-16-le"))
+    code, text = _cli(repo, "--terms", terms)
+    assert code == 1 and "data.db: unread" in text and "nomark.txt: unread" in text, text
+
+
+def test_a_term_that_wraps_or_sits_in_a_file_name_is_found():
+    repo, terms = _repo_and_terms(("﻿Acme  Corp\r\nCafé Uno\r\n").encode())
+    (repo / "a.md").write_text("we built it for Acme\nCorp last year\nand for Café Uno\n", encoding="utf-8")
+    (repo / "acme-corp.md").write_text("x\n")
+    (repo / "Acme Corp.md").write_text("x\n")
+    code, text = _cli(repo, "--terms", terms)
+    assert "a.md:2: leak: private term #1" in text and "a.md:3: leak: private term #2" in text, text
+    assert "Acme Corp.md: leak: private term #1 in the file name" in text, text
+
+
+def test_no_terms_is_said_and_an_empty_list_stops():
+    repo, terms = _repo_and_terms("# only a note\n")
+    code, text = _cli(repo)
+    assert code == 0 and "private terms were NOT checked" in text, text
+    assert _cli(repo, "--terms", terms)[0] == 2
+    assert _cli(repo, "--terms")[0] == 2
+    assert _cli(repo, "--terms", str(terms) + "x")[0] == 2
+
+
+def test_only_the_exact_example_domains_are_allowed():
+    repo, terms = _repo_and_terms()
+    (repo / "a.md").write_text("a" + AT + "example.com b" + AT + "mail.example.org\n")
+    assert _cli(repo, "--terms", terms)[0] == 0
+    (repo / "a.md").write_text("x" + AT + "myexample.com\n")
+    code, text = _cli(repo, "--terms", terms)
+    assert code == 1 and "a.md:1: leak: email address" in text
+
+
+def test_provenance_file_without_rows_or_columns_stops():
+    repo, terms = _repo_and_terms()
+    csv_file = terms.parent / "p.csv"
+    for body in ("path,origin,licence,decision,notice\n", "file,where\na,b\n"):
+        csv_file.write_text(body)
+        assert _cli(repo, "--terms", terms, "--provenance", csv_file)[0] == 2, body
+    csv_file.write_bytes("﻿Path,Origin,License,Decision,Notice\na.py,Third-party,MIT,Ship,TRUE\n".encode())
+    code, text = _cli(repo, "--terms", terms, "--provenance", csv_file)
+    assert code == 0, text

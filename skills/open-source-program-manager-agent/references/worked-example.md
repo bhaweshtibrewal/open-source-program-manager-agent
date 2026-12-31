@@ -47,6 +47,7 @@ README.md:41: leak: private term #3 found
 README.md:52: leak: email address
 references/example.md:9: leak: personal home path
 4 finding(s)
+read 14 file(s)
 ```
 
 - Term 3 was the studio's internal project code. It had survived in a section heading.
