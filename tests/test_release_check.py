@@ -309,3 +309,83 @@ def test_one_long_line_does_not_stop_the_check():
     assert not rc.EMAIL_RE.search("ab12" * 250_000) and not rc.EMAIL_RE.search("a@" + "b" * 500_000)
     assert time.time() - start < 5
     assert rc.EMAIL_RE.search("x" * 300 + "jane" + "@" + "corp.test")
+
+
+# Mistakes found on 2027-01-02.
+def test_a_home_folder_at_the_end_of_a_path_is_found():
+    repo, terms = _repo_and_terms()
+    mac = "/" + "Users/jane"
+    for n, text in enumerate((f"cd {mac}", f'"home": "{mac}"', f"file://{mac}", f"HOME={mac}")):
+        (repo / "a.md").write_text(text + "\n")
+        code, out = _cli(repo, "--terms", terms)
+        assert code == 1 and "a.md:1: leak: personal home path" in out, (text, out)
+    (repo / "a.md").write_text("/" + "Users/<name> /" + "Users/$USER /" + "Users/... https://example.com/" + "Users/list\n")
+    assert _cli(repo, "--terms", terms)[0] == 0
+
+
+def test_a_term_in_the_name_of_an_image_or_unread_file_is_found():
+    repo, terms = _repo_and_terms()
+    (repo / "Acme Corp logo.png").write_bytes(b"\x89PNG\0\0")
+    (repo / "Acme Corp").mkdir()
+    (repo / "Acme Corp" / "data.db").write_bytes(b"SQLite\0\0")
+    code, out = _cli(repo, "--terms", terms)
+    assert code == 1 and "Acme Corp logo.png: leak: private term #1 in the file name" in out, out
+    assert "Acme Corp/data.db: leak: private term #1 in the file name" in out, out
+
+
+def test_lists_inside_the_folder_are_named_as_not_scanned():
+    repo, terms = _repo_and_terms()
+    (repo / "provenance.csv").write_text("path,origin,licence,decision,notice\nacme corp/a.py,ours,,ship,\n")
+    (repo / "allow.txt").write_text("^Never bundle\n")
+    code, out = _cli(repo, "--terms", terms, "--provenance", repo / "provenance.csv", "--allow", repo / "allow.txt")
+    assert "the provenance file is inside this folder and was not scanned" in out, out
+    assert "the allow file is inside this folder and was not scanned" in out and "terms file is inside" not in out, out
+
+
+def test_a_known_licence_with_a_limit_added_is_a_finding():
+    mit = "MIT License\n\nPermission is hereby granted, free of charge, to any person\n"
+    for extra in ("for non-commercial purposes only", '"Commons Clause" License Condition v1.0'):
+        repo, terms = _repo_and_terms()
+        (repo / "LICENSE").write_text(mit + extra + "\n")
+        code, out = _cli(repo, "--terms", terms)
+        assert code == 1 and "LICENSE: licence: " in out, (extra, out)
+    repo, terms = _repo_and_terms()
+    (repo / "LICENSE").write_text("GNU GENERAL PUBLIC LICENSE\nallowed only occasionally and noncommercially\n")
+    assert _cli(repo, "--terms", terms)[0] == 0
+
+
+def test_licence_names_with_a_version():
+    for name in ("LICENSE-APACHE-2.0", "LICENSE-2.0.txt", "LICENSE_1_0.txt", "MIT-LICENSE.txt"):
+        assert rc.LICENCE_NAME_RE.match(name), name
+    for name in ("license-checker.py", "LICENSES.md", "licence-notes.md"):
+        assert not rc.LICENCE_NAME_RE.match(name), name
+
+
+def _line(repo, name, text):
+    _, terms = _repo_and_terms()
+    (repo / name).parent.mkdir(parents=True, exist_ok=True)
+    (repo / name).write_text(text)
+    return _cli(repo, "--terms", terms)[1]
+
+
+def test_a_licence_file_is_not_free_of_the_checks():
+    """Security review of 2 January 2027: these passed because the name or one word in the text was enough."""
+    gpl = "GNU GENERAL PUBLIC LICENSE\nallowed only occasionally and noncommercially\n"
+    for name, text in (("LICENSE", gpl + "For non-commercial use only.\n"), ("LICENSE", gpl + "Commons\nClause\n"), ("vendor/x/LICENSE", "MIT License\nnon commercial use only\n"),
+                       ("LICENSE_KEY_LIST.md", "This is confidential.\n"), ("COPYING", "CC BY-NC 4.0\n")):
+        out = _line(_repo_and_terms()[0], name, text)
+        assert f"{name}:" in out and "right to publish" in out, (name, text, out)
+    for name, text in (("vendor/x/COPYING", gpl), ("vendor/x/LICENSE", "All rights reserved.\nproprietary programs\n"),
+                       ("vendor/y/COPYING", "This alternative is allowed only for noncommercial\n distribution and only if\n")):
+        out = _line(_repo_and_terms()[0], name, text)
+        assert "right to publish" not in out, (name, text, out)
+
+
+def test_a_bare_home_folder_is_named():
+    user = "/Us" + "ers/jane"
+    for text in (f"-I{user}", f"file://localhost{user}", f'"{user}"'):
+        assert "a.txt:1: leak: personal home path" in _line(_repo_and_terms()[0], "a.txt", text + "\n"), text
+    out = _line(_repo_and_terms()[0], "a.txt", '"home": "/ho' + 'me/jane"\n')
+    assert "a.txt:1" in out and "home folder or a web address" in out, out
+    out = _line(_repo_and_terms()[0], "a.txt", "https://api.example/Us" + "ers/1\n")
+    assert "home path" not in out and "home folder" not in out, out

@@ -32,8 +32,10 @@ The terms file is read, never printed: a leak finding shows the line number and 
 """
 from __future__ import annotations
 
+import bisect
 import csv
 import io
+import itertools
 import json
 import os
 import pathlib
@@ -55,11 +57,16 @@ RESTRICTED = [
     ("all rights reserved", re.compile(r"all rights reserved", re.I)),
     ("confidential", re.compile(r"\bconfidential\b|do not distribute|internal use only", re.I)),
 ]
-LICENCE_NAME_RE = re.compile(r"^(?i:LICEN[CS]E|COPYING|NOTICE)(?:[-_][A-Z0-9]+)?(?:\.[A-Za-z]+)?$")
+LICENCE_NAME_RE = re.compile(r"^(?:(?:MIT|BSD|APACHE|ISC|L?GPL)[-_])?(?i:LICEN[CS]E|COPYING|NOTICE)(?:[-_][A-Z0-9]+(?:\.\d+)*)*(?:\.[A-Za-z]+)?$")
+# What no standard licence text holds. Two sentences of the GPL family use the word noncommercial themselves: GPL_OWN.
+LIMITS = re.compile(r"commons\s{1,9}clause|non[-\s]{0,9}commercial|CC[- ]BY[- ]NC|\bconfidential\b|do not distribute|internal use only", re.I)
+GPL_OWN = re.compile(r"only\s{1,9}occasionally\s{1,9}and\s{1,9}noncommercially|only\s{1,9}for\s{1,9}noncommercial\s{1,9}distribution|commercially\s{1,9}or\s{1,9}noncommercially", re.I)
 # The limits are those of real addresses. Without them one long line of letters takes minutes.
 EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,255}\.[A-Za-z]{2,63}")
 EMAIL_OK = ("users.noreply.github.com", "example.com", "example.org", "example.net")
-HOME_RE = re.compile(r"(?:/(?:Users|home)/(?!<)[\w.-]+/|[A-Za-z]:\\\\?Users\\\\?[\w.-]+)")
+HOME_RE = re.compile(r"(?:/(?:Users|home)/(?!<)[\w.-]+/|(?:(?<![\w.-])|(?<=-[IL])|(?<=//localhost))/(?:Users)/\w|[A-Za-z]:\\\\?Users\\\\?[\w.-]+)")
+# Without a slash behind the name this can be a home folder or a page of a website: a note, not a finding.
+MAYBE_HOME = re.compile(r"(?<![\w.-])/(?:home)/\w[\w.-]*(?![\w./-])")
 IP_RE = re.compile(r"\b(?:10(?:\.\d{1,3}){3}|192\.168(?:\.\d{1,3}){2}|172\.(?:1[6-9]|2\d|3[01])(?:\.\d{1,3}){2})\b")
 PERMISSIVE = {"mit", "apache-2.0", "bsd-2-clause", "bsd-3-clause", "isc", "0bsd", "unlicense", "cc0-1.0"}
 ORIGINS = {"ours", "third-party", "unknown"}
@@ -142,7 +149,7 @@ def _files(root: pathlib.Path, exclude: set[pathlib.Path], seen: dict):
 
 
 def new_seen() -> dict:
-    return {"read": 0, "links": [], "binary": [], "unread": [], "skipped": []}
+    return {"read": 0, "links": [], "binary": [], "unread": [], "skipped": [], "maybe_home": []}
 
 
 def read_text(path: str) -> str:
@@ -233,8 +240,15 @@ def check_repo(root: pathlib.Path, terms: list[str], exclude: set[pathlib.Path],
                 add("leak", where, "email address")
         if HOME_RE.search(line):
             add("leak", where, "personal home path")
+        elif MAYBE_HOME.search(line):
+            seen["maybe_home"].append(where)
         if IP_RE.search(line):
             add("leak", where, "private network address")
+
+    def in_name(rel):
+        for i, rx in term_res:
+            if rx.search(unicodedata.normalize("NFC", rel)):
+                add("leak", rel, f"private term #{i} in the file name")
 
     for path, text in _files(root, exclude, seen):
         text = unicodedata.normalize("NFC", text)
@@ -242,10 +256,15 @@ def check_repo(root: pathlib.Path, terms: list[str], exclude: set[pathlib.Path],
         is_licence_file = LICENCE_NAME_RE.match(path.name) is not None
         if is_licence_file and path.parent != root:
             add("nested", rel, "licence file below the root: vendored code; keep its notice and check its terms")
+        if is_licence_file:  # the standard texts say proprietary and all rights reserved, so only these limits are looked for
+            own = [m.span() for m in GPL_OWN.finditer(text)]
+            limits = {" ".join(m.group(0).lower().split()) for m in LIMITS.finditer(text) if not any(a <= m.start() < b for a, b in own)}
+            if limits:
+                add("licence", rel, f"a limit stands in this licence file ({', '.join(sorted(limits))}); confirm the right to publish")
+        ends = list(itertools.accumulate(len(line) for line in text.splitlines(keepends=True))) if term_res else []
+        in_name(rel)
         for i, rx in term_res:
-            if rx.search(unicodedata.normalize("NFC", rel)):
-                add("leak", rel, f"private term #{i} in the file name")
-            for n in sorted({len(text[:m.end()].splitlines()) for m in rx.finditer(text)}):
+            for n in sorted({bisect.bisect_left(ends, m.end()) + 1 for m in rx.finditer(text)}):
                 add("leak", f"{rel}:{n}", f"private term #{i} found")
         for n, line in enumerate(text.splitlines(), 1):
             where = f"{rel}:{n}"
@@ -256,12 +275,13 @@ def check_repo(root: pathlib.Path, terms: list[str], exclude: set[pathlib.Path],
             leaks(where, line)
     for rel in seen["links"]:  # git publishes the text of a link, not the file it leads to
         target = unicodedata.normalize("NFC", os.readlink(root / rel))
+        in_name(rel)
         for i, rx in term_res:
-            if rx.search(unicodedata.normalize("NFC", rel)):
-                add("leak", rel, f"private term #{i} in the file name")
             if rx.search(target):
                 add("leak", rel, f"private term #{i} in the place this link leads to")
         leaks(f"{rel} (the place this link leads to)", target + "/")
+    for name in seen["binary"] + seen["unread"]:  # the inside is not read, the name is public all the same
+        in_name(name)
     for name in seen["unread"]:
         add("unread", name, "not text, so nothing in it was checked; open it by hand")
     return out
@@ -329,11 +349,12 @@ def main(argv: list[str]) -> int:
     notes = []
     if not opts["--terms"]:
         notes.append("private terms were NOT checked: give a list of names and customers with --terms")
-    elif root.resolve() in pathlib.Path(opts["--terms"]).resolve().parents:
-        notes.append("the terms file is inside this folder and was not scanned: keep it out of the public repo")
+    for key in ("--terms", "--provenance", "--allow"):
+        if opts[key] and root.resolve() in pathlib.Path(opts[key]).resolve().parents:
+            notes.append(f"the {key[2:]} file is inside this folder and was not scanned: keep it out of the public repo")
     if not opts["--provenance"]:
         notes.append("provenance was not checked: no --provenance file")
-    for key, what in (("links", "link(s), only the place they lead to was checked"), ("binary", "binary file(s) not read, look at them by hand"), ("skipped", "folder(s) skipped")):
+    for key, what in (("links", "link(s), only the place they lead to was checked"), ("binary", "binary file(s) not read, look at them by hand"), ("skipped", "folder(s) skipped"), ("maybe_home", "place(s) that can be a home folder or a web address, look at them by hand")):
         if seen[key]:
             more = f" and {len(seen[key]) - 20} more" if len(seen[key]) > 20 else ""
             notes.append(f"{len(seen[key])} {what}: " + ", ".join(seen[key][:20]) + more)

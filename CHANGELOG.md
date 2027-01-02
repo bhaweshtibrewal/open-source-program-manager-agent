@@ -2,6 +2,17 @@
 
 All notable changes to Open Source Program Manager Agent are listed here. Versions follow semantic versioning.
 
+## v0.6.2
+
+**If you release from a folder with pictures, a list of origins or a changed licence in it, run `release_check.py` again: these five things passed without a word.**
+
+- Fixed: a private term in the name of an image, a PDF, an archive or a file that is not text was never reported. The inside of such a file is still not read.
+- Fixed: a home folder of a Mac with nothing behind the name, as in `"home": ".../jane"`, was not found. It is a finding now with or without a closing slash. On Linux such a place is named in a note, because it can also be a web address.
+- Fixed: a licence file with a known text plus a ban on commercial use, the Commons Clause or the word confidential passed as that licence. It is a finding now, in each folder.
+- Fixed: a provenance or allow file inside the folder was not scanned and nothing said so. A note names it now, as for the terms file.
+- Fixed: licence files of vendored code named like `LICENSE-APACHE-2.0`, `LICENSE_1_0.txt` or `MIT-LICENSE.txt` were not listed.
+- Fixed: a large file with the same private term on every line could keep the check busy for many minutes.
+
 ## v0.6.1
 
 - The public text no longer names specific AI tools: it says any AI assistant or agent.
