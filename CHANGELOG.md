@@ -2,6 +2,11 @@
 
 All notable changes to Open Source Program Manager Agent are listed here. Versions follow semantic versioning.
 
+## v0.6.1
+
+- The public text no longer names specific AI tools: it says any AI assistant or agent.
+- The checks on GitHub also run on Python 3.9, the Python that comes with a Mac.
+
 ## v0.6.0
 
 - The tests run on Python 3.9 too, the Python that comes with a Mac.
